@@ -1,0 +1,38 @@
+services:
+  db_gestion_inventario:
+    image: postgres:latest
+    container_name: crud_gidemo_db
+    restart: always
+    environment:
+      POSTGRES_USER: usuario1
+      POSTGRES_PASSWORD: usuario123
+      POSTGRES_DB: gestion_inventario2
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - inventario_network
+
+  backend_inventario:
+    build: .
+    container_name: inventario_backend
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db_gestion_inventario
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db_gestion_inventario:5432/gestion_inventario2
+      - SPRING_DATASOURCE_USERNAME=usuario1
+      - SPRING_DATASOURCE_PASSWORD=usuario123
+    networks:
+      - inventario_network
+
+volumes:
+  postgres_data:
+
+
+networks:
+  inventario_network:
+    driver: bridge
